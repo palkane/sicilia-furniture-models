@@ -1,0 +1,20 @@
+plugins { id 'java' }
+repositories { mavenCentral() }
+dependencies { implementation 'com.google.code.gson:gson:2.13.2' }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 21 }
+tasks.register('models', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'furniture.Generate'
+    args 'src/upstream', layout.buildDirectory.dir('resourcepack').get().asFile.path
+    inputs.dir 'src/upstream'
+    outputs.dir layout.buildDirectory.dir('resourcepack')
+}
+tasks.register('resourcepack', Zip) {
+    dependsOn 'models'
+    from layout.buildDirectory.dir('resourcepack')
+    archiveFileName = 'resourcepack.zip'
+    destinationDirectory = layout.buildDirectory
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+tasks.named('assemble') { dependsOn 'resourcepack' }
